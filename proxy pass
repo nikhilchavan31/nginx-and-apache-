@@ -1,0 +1,113 @@
+📝 Nginx → Apache Reverse Proxy (Proxy Pass) Step-by-Step
+1️⃣ Apache Setup (Backend)
+
+Install Apache:
+
+sudo apt update
+sudo apt install apache2 -y
+
+
+Change Apache port to 8080 (so Nginx can use 80):
+
+sudo nano /etc/apache2/ports.conf
+
+
+Set:
+
+Listen 8080
+
+
+Update default site to use port 8080:
+
+sudo nano /etc/apache2/sites-available/000-default.conf
+
+<VirtualHost *:8080>
+    DocumentRoot /var/www/html
+</VirtualHost>
+
+
+Restart Apache:
+
+sudo systemctl restart apache2
+
+
+Test Apache directly:
+
+curl http://127.0.0.1:8080
+
+2️⃣ Nginx Setup (Reverse Proxy)
+
+Install Nginx:
+
+sudo apt install nginx -y
+
+
+Enable default site and remove other conflicts:
+
+sudo rm -f /etc/nginx/sites-enabled/*
+sudo ln -s /etc/nginx/sites-available/default /etc/nginx/sites-enabled/
+
+
+Edit default site:
+
+sudo nano /etc/nginx/sites-available/default
+
+
+Replace location / block with:
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    server_name _;
+
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+
+⚠ Important: Remove any try_files line inside location / — it blocks proxy requests.
+
+Test Nginx config:
+
+sudo nginx -t
+
+
+Reload Nginx:
+
+sudo systemctl restart nginx
+
+
+Test Nginx → Apache proxy:
+
+curl http://127.0.0.1
+
+
+Should return Apache page content (<h2>good morning</h2>)
+
+3️⃣ Optional: Domain + SSL
+
+Install Certbot:
+
+sudo apt install certbot python3-certbot-nginx -y
+
+
+Update Nginx server_name:
+
+server_name example.com www.example.com;
+
+
+Issue SSL certificate:
+
+sudo certbot --nginx -d example.com -d www.example.com
+
+
+Test HTTPS:
+
+https://example.com
