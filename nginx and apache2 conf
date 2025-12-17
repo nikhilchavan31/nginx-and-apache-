@@ -1,0 +1,111 @@
+📝 Nginx Configuration Step-by-Step
+1️⃣ Install Nginx
+sudo apt update
+sudo apt install nginx -y
+
+
+Check status:
+
+sudo systemctl status nginx
+
+2️⃣ Nginx Default Page Configuration
+File
+/etc/nginx/sites-available/default
+
+Minimal Config
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    root /var/www/html;               # default website directory
+    index index.html index.htm;
+
+    server_name _;                     # default catch-all
+
+    location / {
+        try_files $uri $uri/ =404;    # serve default Nginx page
+    }
+}
+
+
+Test config:
+
+sudo nginx -t
+sudo systemctl reload nginx
+
+
+Visit:
+
+http://SERVER_IP
+
+
+📝 Apache Default Page Configuration
+1️⃣ Install Apache
+sudo apt update
+sudo apt install apache2 -y
+
+
+Check status:
+
+sudo systemctl status apache2
+
+2️⃣ Default Document Root
+
+Apache default web files are stored in:
+
+/var/www/html
+
+
+Default page:
+
+/var/www/html/index.html
+
+
+You can edit this page:
+
+sudo nano /var/www/html/index.html
+
+
+Example content:
+
+<h1>Welcome to Apache Server</h1>
+
+3️⃣ Apache Default Virtual Host Config
+
+File path:
+
+/etc/apache2/sites-available/000-default.conf
+
+
+Minimal default config:
+
+<VirtualHost *:80>
+    DocumentRoot /var/www/html
+
+    <Directory /var/www/html>
+        Options Indexes FollowSymLinks
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    ErrorLog ${APACHE_LOG_DIR}/error.log
+    CustomLog ${APACHE_LOG_DIR}/access.log combined
+</VirtualHost>
+
+
+⚠ Make sure DocumentRoot points to /var/www/html.
+
+4️⃣ Restart Apache
+sudo systemctl restart apache2
+
+5️⃣ Test Default Page
+curl http://127.0.0.1
+
+
+Output should display your index.html content:
+
+<h1>Welcome to Apache Server</h1>
+
+
+
+You should see Nginx default page.
